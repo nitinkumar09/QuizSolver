@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Quiz App - Multi-Subject Learning Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .welcome-screen h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .welcome-screen .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .start-quiz-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .start-quiz-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-quiz-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Quiz Header */
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: none;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .user-details {
+            font-size: 1.1rem;
+        }
+
+        .user-details strong {
+            font-weight: 600;
+        }
+
+        .quiz-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 1rem;
+        }
+
+        .timer-display {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-display.warning {
+            background: rgba(255, 87, 108, 0.3);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #4CAF50;
+            transition: width 0.3s ease;
+        }
+
+        /* Quiz Screen */
+        .quiz-screen {
+            padding: 40px;
+            display: none;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            min-height: 180px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .timer-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #FFC107 50%, #f44336 100%);
+            transition: width 1s linear;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 1.2rem;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+            font-weight: 600;
+            text-align: center;
+            position: relative;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-btn.correct {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.incorrect {
+            background: #f44336;
+            border-color: #f44336;
+            color: white;
+            animation: shake 0.5s ease;
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        @keyframes correctPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .pause-btn {
+            background: #FFC107;
+            color: #333;
+        }
+
+        .pause-btn:hover {
+            background: #FFB300;
+            transform: translateY(-2px);
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            display: none;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            padding: 50px 40px;
+            text-align: center;
+            display: none;
+        }
+
+        .results-screen h2 {
+            color: #667eea;
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px;
+            border-radius: 20px;
+            margin: 30px 0;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 20px 0;
+            animation: scaleUp 0.8s ease;
+        }
+
+        @keyframes scaleUp {
+            from {
+                transform: scale(0);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .percentage {
+            font-size: 2rem;
+            margin: 15px 0;
+        }
+
+        .performance-message {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .time-taken {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 15px;
+        }
+
+        .restart-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Confetti Celebration */
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .welcome-screen,
+            .quiz-screen,
+            .results-screen {
+                padding: 30px 20px;
+            }
+
+            .welcome-screen h1 {
+                font-size: 2rem;
+            }
+
+            .question-text {
+                font-size: 1.3rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .final-score {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quiz-header {
+                padding: 15px 20px;
+            }
+
+            .user-details {
+                font-size: 0.95rem;
+            }
+
+            .stat-item {
+                font-size: 0.9rem;
+            }
+
+            .option-btn {
+                font-size: 1rem;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>🎓 Smart Quiz App</h1>
+            <p class="subtitle">Multi-Subject Learning Platform | कक्षा 1-12</p>
+
+            <div class="form-group">
+                <label for="userName">Your Name / आपका नाम *</label>
+                <input type="text" id="userName" placeholder="Enter your name / नाम दर्ज करें" required>
+            </div>
+
+            <div class="form-group">
+                <label for="userClass">Select Class / कक्षा चुनें *</label>
+                <select id="userClass" required>
+                    <option value="">-- Choose / चुनें --</option>
+                    <option value="1">Class 1 / कक्षा 1</option>
+                    <option value="2">Class 2 / कक्षा 2</option>
+                    <option value="3">Class 3 / कक्षा 3</option>
+                    <option value="4">Class 4 / कक्षा 4</option>
+                    <option value="5">Class 5 / कक्षा 5</option>
+                    <option value="6">Class 6 / कक्षा 6</option>
+                    <option value="7">Class 7 / कक्षा 7</option>
+                    <option value="8">Class 8 / कक्षा 8</option>
+                    <option value="9">Class 9 / कक्षा 9</option>
+                    <option value="10">Class 10 / कक्षा 10</option>
+                    <option value="11">Class 11 / कक्षा 11</option>
+                    <option value="12">Class 12 / कक्षा 12</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="userSubject">Select Subject / विषय चुनें *</label>
+                <select id="userSubject" required>
+                    <option value="">-- Choose / चुनें --</option>
+                    <option value="math">Math / गणित</option>
+                    <option value="science">Science / विज्ञान</option>
+                    <option value="english">English / अंग्रेज़ी</option>
+                    <option value="gk">GK / सामान्य ज्ञान</option>
+                    <option value="computer">Computer / कंप्यूटर</option>
+                    <option value="social">Social Science / सामाजिक विज्ञान</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="questionCount">Number of Questions / प्रश्नों की संख्या *</label>
+                <input type="number" id="questionCount" min="5" max="100" value="10" placeholder="5, 10, 20, 50...">
+            </div>
+
+            <div class="form-group">
+                <label for="userLanguage">Language / भाषा *</label>
+                <select id="userLanguage" required>
+                    <option value="">-- Choose / चुनें --</option>
+                    <option value="english">English / अंग्रेज़ी</option>
+                    <option value="hindi">Hindi / हिंदी</option>
+                    <option value="hinglish">Hinglish / हिंग्लिश</option>
+                    <option value="mixed">Mixed / मिश्रित (Random)</option>
+                </select>
+            </div>
+
+            <button class="start-quiz-btn" id="startQuizBtn">Start Quiz / क्विज़ शुरू करें 🚀</button>
+        </div>
+
+        <!-- Quiz Header -->
+        <div class="quiz-header" id="quizHeader">
+            <div class="user-info">
+                <div class="user-details">
+                    <span id="displayName"></span> |
+                    <span id="displayClass"></span> |
+                    <span id="displaySubject"></span> |
+                    <span id="displayLanguage"></span>
+                </div>
+                <div class="quiz-stats">
+                    <div class="stat-item">
+                        <span>📊 Score:</span>
+                        <strong id="scoreDisplay">0 / 0</strong>
+                    </div>
+                    <div class="timer-display" id="timerDisplay">
+                        ⏱️ <span id="timerText">30</span>s
+                    </div>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="question-card">
+                <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                <div class="question-text" id="questionText">Question will appear here...</div>
+
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timerFill"></div>
+                </div>
+            </div>
+
+            <div class="options-grid" id="optionsGrid">
+                <!-- Options will be generated dynamically -->
+            </div>
+
+            <div class="control-buttons">
+                <button class="btn pause-btn" id="pauseBtn">⏸️ Pause</button>
+                <button class="btn next-btn" id="nextBtn">Next Question →</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results-screen" id="resultsScreen">
+            <h2>🎉 Quiz Completed!</h2>
+
+            <div class="score-card">
+                <div class="performance-message" id="performanceMsg">Excellent!</div>
+                <div class="final-score" id="finalScoreDisplay">0 / 0</div>
+                <div class="percentage" id="percentageDisplay">0%</div>
+                <div class="time-taken" id="timeTaken">Time: 0s</div>
+            </div>
+
+            <button class="restart-btn" id="restartBtn">Play Again 🔄</button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        // ===== GAME STATE =====
+        const gameState = {
+            userName: '',
+            userClass: '',
+            userSubject: '',
+            userLanguage: '',
+            totalQuestions: 0,
+            currentQuestion: 0,
+            score: 0,
+            questions: [],
+            timer: 30,
+            timerInterval: null,
+            isPaused: false,
+            startTime: 0,
+            answered: false
+        };
+
+        // ===== DOM ELEMENTS =====
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const quizHeader = document.getElementById('quizHeader');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+
+        const userName = document.getElementById('userName');
+        const userClass = document.getElementById('userClass');
+        const userSubject = document.getElementById('userSubject');
+        const questionCount = document.getElementById('questionCount');
+        const userLanguage = document.getElementById('userLanguage');
+        const startQuizBtn = document.getElementById('startQuizBtn');
+
+        const displayName = document.getElementById('displayName');
+        const displayClass = document.getElementById('displayClass');
+        const displaySubject = document.getElementById('displaySubject');
+        const displayLanguage = document.getElementById('displayLanguage');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerText = document.getElementById('timerText');
+
+        const questionNumber = document.getElementById('questionNumber');
+        const questionText = document.getElementById('questionText');
+        const timerFill = document.getElementById('timerFill');
+        const optionsGrid = document.getElementById('optionsGrid');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        const performanceMsg = document.getElementById('performanceMsg');
+        const finalScoreDisplay = document.getElementById('finalScoreDisplay');
+        const percentageDisplay = document.getElementById('percentageDisplay');
+        const timeTaken = document.getElementById('timeTaken');
+        const restartBtn = document.getElementById('restartBtn');
+        const celebration = document.getElementById('celebration');
+
+        // ===== UTILITY FUNCTIONS =====
+        function rand(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // ===== QUESTION GENERATION =====
+
+        // Math Questions (Class 1-4)
+        function generateMathQuestion(classNum, lang) {
+            let question = {};
+
+            if (classNum <= 2) {
+                // Simple addition/subtraction
+                const a = rand(1, 20);
+                const b = rand(1, 20);
+                const op = Math.random() > 0.5 ? '+' : '-';
+
+                if (op === '+') {
+                    const answer = a + b;
+                    question = {
+                        english: `${a} + ${b} = ?`,
+                        hindi: `${a} + ${b} = ?`,
+                        hinglish: `${a} plus ${b} kitna hoga?`,
+                        answer: answer
+                    };
+                } else {
+                    if (a < b) return generateMathQuestion(classNum, lang);
+                    const answer = a - b;
+                    question = {
+                        english: `${a} - ${b} = ?`,
+                        hindi: `${a} - ${b} = ?`,
+                        hinglish: `${a} minus ${b} kitna hoga?`,
+                        answer: answer
+                    };
+                }
+            } else if (classNum <= 4) {
+                // Multiplication/Division
+                const types = ['multiply', 'divide', 'mixed'];
+                const type = types[rand(0, 2)];
+
+                if (type === 'multiply') {
+                    const a = rand(2, 12);
+                    const b = rand(2, 12);
+                    const answer = a * b;
+                    question = {
+                        english: `${a} × ${b} = ?`,
+                        hindi: `${a} × ${b} = ?`,
+                        hinglish: `${a} गुणा ${b} kitna?`,
+                        answer: answer
+                    };
+                } else if (type === 'divide') {
+                    const b = rand(2, 10);
+                    const ans = rand(2, 12);
+                    const a = b * ans;
+                    question = {
+                        english: `${a} ÷ ${b} = ?`,
+                        hindi: `${a} ÷ ${b} = ?`,
+                        hinglish: `${a} में ${b} ka भाग?`,
+                        answer: ans
+                    };
+                } else {
+                    const a = rand(5, 20);
+                    const b = rand(2, 5);
+                    const c = rand(1, 10);
+                    const answer = (a + b) * c;
+                    question = {
+                        english: `(${a} + ${b}) × ${c} = ?`,
+                        hindi: `(${a} + ${b}) × ${c} = ?`,
+                        hinglish: `(${a} + ${b}) को ${c} se गुणा करो?`,
+                        answer: answer
+                    };
+                }
+            } else {
+                // Higher classes (5-12)
+                const a = rand(10, 100);
+                const b = rand(10, 50);
+                const answer = a + b;
+                question = {
+                    english: `${a} + ${b} = ?`,
+                    hindi: `${a} + ${b} = ?`,
+                    hinglish: `${a} plus ${b} = ?`,
+                    answer: answer
+                };
+            }
+
+            return question;
+        }
+
+        // Science Questions (Placeholder)
+        function generateScienceQuestion(classNum, lang) {
+            const scienceQuestions = [
+                {
+                    english: "What is the largest planet in our solar system?",
+                    hindi: "हमारे सौर मंडल का सबसे बड़ा ग्रह कौन सा है?",
+                    hinglish: "Solar system mein sabse bada planet kaun sa hai?",
+                    answer: "Jupiter",
+                    options: ["Jupiter", "Saturn", "Mars", "Earth"]
+                },
+                {
+                    english: "How many bones are in the human body?",
+                    hindi: "मानव शरीर में कितनी हड्डियां होती हैं?",
+                    hinglish: "Human body mein kitni bones hoti hain?",
+                    answer: 206,
+                    options: [206, 196, 216, 186]
+                },
+                {
+                    english: "What gas do plants absorb from the air?",
+                    hindi: "पौधे हवा से कौन सी गैस सोखते हैं?",
+                    hinglish: "Plants hawa se kaun si gas absorb karte hain?",
+                    answer: "Carbon Dioxide",
+                    options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"]
+                }
+            ];
+
+            return scienceQuestions[rand(0, scienceQuestions.length - 1)];
+        }
+
+        // English Questions (Placeholder)
+        function generateEnglishQuestion(classNum, lang) {
+            const englishQuestions = [
+                {
+                    english: "Choose the correct spelling:",
+                    hindi: "सही स्पेलिंग चुनें:",
+                    hinglish: "Sahi spelling choose karo:",
+                    answer: "Beautiful",
+                    options: ["Beatiful", "Beautiful", "Beutiful", "Beautyful"]
+                },
+                {
+                    english: "What is the plural of 'child'?",
+                    hindi: "'child' का बहुवचन क्या है?",
+                    hinglish: "'child' ka plural kya hai?",
+                    answer: "Children",
+                    options: ["Childs", "Children", "Childrens", "Childes"]
+                }
+            ];
+
+            return englishQuestions[rand(0, englishQuestions.length - 1)];
+        }
+
+        // GK Questions (Placeholder)
+        function generateGKQuestion(classNum, lang) {
+            const gkQuestions = [
+                {
+                    english: "What is the capital of India?",
+                    hindi: "भारत की राजधानी क्या है?",
+                    hinglish: "India ki capital kya hai?",
+                    answer: "New Delhi",
+                    options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"]
+                },
+                {
+                    english: "Who is known as the Father of the Nation in India?",
+                    hindi: "भारत में राष्ट्रपिता के रूप में किसे जाना जाता है?",
+                    hinglish: "India mein Father of Nation kaun hain?",
+                    answer: "Mahatma Gandhi",
+                    options: ["Nehru", "Mahatma Gandhi", "Subhash Bose", "Bhagat Singh"]
+                }
+            ];
+
+            return gkQuestions[rand(0, gkQuestions.length - 1)];
+        }
+
+        // Computer Questions (Placeholder)
+        function generateComputerQuestion(classNum, lang) {
+            const computerQuestions = [
+                {
+                    english: "What does CPU stand for?",
+                    hindi: "CPU का पूरा नाम क्या है?",
+                    hinglish: "CPU ka full form kya hai?",
+                    answer: "Central Processing Unit",
+                    options: ["Central Processing Unit", "Computer Personal Unit", "Central Program Unit", "Central Processor Unit"]
+                },
+                {
+                    english: "Which key is used to delete text?",
+                    hindi: "टेक्स्ट डिलीट करने के लिए कौन सी key का उपयोग होता है?",
+                    hinglish: "Text delete karne ke liye kaun si key use hoti hai?",
+                    answer: "Delete",
+                    options: ["Enter", "Delete", "Shift", "Tab"]
+                }
+            ];
+
+            return computerQuestions[rand(0, computerQuestions.length - 1)];
+        }
+
+        // Social Science Questions (Placeholder)
+        function generateSocialQuestion(classNum, lang) {
+            const socialQuestions = [
+                {
+                    english: "Who wrote the Indian National Anthem?",
+                    hindi: "भारतीय राष्ट्रगान किसने लिखा?",
+                    hinglish: "Indian National Anthem kisne likha?",
+                    answer: "Rabindranath Tagore",
+                    options: ["Bankim Chandra", "Rabindranath Tagore", "Sarojini Naidu", "Subhash Bose"]
+                },
+                {
+                    english: "In which year did India gain independence?",
+                    hindi: "भारत को आज़ादी किस वर्ष मिली?",
+                    hinglish: "India ko independence kab mili?",
+                    answer: 1947,
+                    options: [1945, 1947, 1950, 1942]
+                }
+            ];
+
+            return socialQuestions[rand(0, socialQuestions.length - 1)];
+        }
+
+        // Main Question Generator
+        function generateQuestion(subject, classNum, language) {
+            let questionData;
+
+            switch (subject) {
+                case 'math':
+                    questionData = generateMathQuestion(classNum, language);
+                    break;
+                case 'science':
+                    questionData = generateScienceQuestion(classNum, language);
+                    break;
+                case 'english':
+                    questionData = generateEnglishQuestion(classNum, language);
+                    break;
+                case 'gk':
+                    questionData = generateGKQuestion(classNum, language);
+                    break;
+                case 'computer':
+                    questionData = generateComputerQuestion(classNum, language);
+                    break;
+                case 'social':
+                    questionData = generateSocialQuestion(classNum, language);
+                    break;
+                default:
+                    questionData = generateMathQuestion(classNum, language);
+            }
+
+            // Select language for display
+            let displayLang = language;
+            if (language === 'mixed') {
+                const langs = ['english', 'hindi', 'hinglish'];
+                displayLang = langs[rand(0, 2)];
+            }
+
+            questionData.displayQuestion = questionData[displayLang];
+
+            return questionData;
+        }
+
+        // Generate distractors for math questions
+        function generateDistractors(correctAnswer) {
+            const distractors = new Set();
+            const answer = parseFloat(correctAnswer);
+
+            while (distractors.size < 3) {
+                let distractor;
+                const method = rand(1, 4);
+
+                if (method === 1) {
+                    distractor = answer + rand(1, 10);
+                } else if (method === 2) {
+                    distractor = answer - rand(1, 10);
+                } else if (method === 3) {
+                    distractor = Math.round(answer * 1.2);
+                } else {
+                    distractor = Math.round(answer * 0.8);
+                }
+
+                if (distractor > 0 && distractor !== answer && !distractors.has(distractor)) {
+                    distractors.add(distractor);
+                }
+            }
+
+            return Array.from(distractors);
+        }
+
+        // ===== TIMER FUNCTIONS =====
+
+        function startTimer() {
+            gameState.timer = 30;
+            updateTimerDisplay();
+
+            gameState.timerInterval = setInterval(() => {
+                if (!gameState.isPaused) {
+                    gameState.timer--;
+                    updateTimerDisplay();
+
+                    if (gameState.timer <= 0) {
+                        stopTimer();
+                        handleTimeout();
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+        }
+
+        function pauseTimer() {
+            gameState.isPaused = true;
+            pauseBtn.innerHTML = '▶️ Resume';
+            pauseBtn.style.background = '#4CAF50';
+        }
+
+        function resumeTimer() {
+            gameState.isPaused = false;
+            pauseBtn.innerHTML = '⏸️ Pause';
+            pauseBtn.style.background = '#FFC107';
+        }
+
+        function updateTimerDisplay() {
+            timerText.textContent = gameState.timer;
+            const percentage = (gameState.timer / 30) * 100;
+            timerFill.style.width = percentage + '%';
+
+            // Warning at 10 seconds
+            if (gameState.timer <= 10) {
+                timerDisplay.classList.add('warning');
+            } else {
+                timerDisplay.classList.remove('warning');
+            }
+        }
+
+        function handleTimeout() {
+            if (!gameState.answered) {
+                // Auto move to next question
+                gameState.answered = true;
+
+                // Show correct answer
+                const buttons = optionsGrid.querySelectorAll('.option-btn');
+                buttons.forEach(btn => {
+                    btn.classList.add('disabled');
+                    if (btn.getAttribute('data-answer') == gameState.questions[gameState.currentQuestion].answer) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                nextBtn.style.display = 'inline-block';
+            }
+        }
+
+        // ===== QUIZ LOGIC =====
+
+        function startQuiz() {
+            // Validate inputs
+            if (!userName.value.trim()) {
+                alert('Please enter your name! / कृपया अपना नाम दर्ज करें!');
+                return;
+            }
+            if (!userClass.value) {
+                alert('Please select your class! / कृपया अपनी कक्षा चुनें!');
+                return;
+            }
+            if (!userSubject.value) {
+                alert('Please select a subject! / कृपया विषय चुनें!');
+                return;
+            }
+            if (!userLanguage.value) {
+                alert('Please select a language! / कृपया भाषा चुनें!');
+                return;
+            }
+
+            // Store user data
+            gameState.userName = userName.value.trim();
+            gameState.userClass = userClass.value;
+            gameState.userSubject = userSubject.value;
+            gameState.userLanguage = userLanguage.value;
+            gameState.totalQuestions = parseInt(questionCount.value) || 10;
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.startTime = Date.now();
+
+            // Generate questions
+            gameState.questions = [];
+            for (let i = 0; i < gameState.totalQuestions; i++) {
+                gameState.questions.push(
+                    generateQuestion(gameState.userSubject, parseInt(gameState.userClass), gameState.userLanguage)
+                );
+            }
+
+            // Update header
+            displayName.textContent = '👤 ' + gameState.userName;
+            displayClass.textContent = 'Class ' + gameState.userClass;
+
+            const subjectNames = {
+                math: 'Math / गणित',
+                science: 'Science / विज्ञान',
+                english: 'English / अंग्रेज़ी',
+                gk: 'GK / सामान्य ज्ञान',
+                computer: 'Computer / कंप्यूटर',
+                social: 'Social Science / सामाजिक विज्ञान'
+            };
+            displaySubject.textContent = subjectNames[gameState.userSubject];
+
+            const langNames = {
+                english: 'English',
+                hindi: 'हिंदी',
+                hinglish: 'Hinglish',
+                mixed: 'Mixed'
+            };
+            displayLanguage.textContent = langNames[gameState.userLanguage];
+
+            scoreDisplay.textContent = `0 / ${gameState.totalQuestions}`;
+
+            // Show quiz screen
+            welcomeScreen.style.display = 'none';
+            quizHeader.style.display = 'block';
+            quizScreen.style.display = 'block';
+            resultsScreen.style.display = 'none';
+
+            // Load first question
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            gameState.answered = false;
+            stopTimer();
+            startTimer();
+
+            const currentQ = gameState.questions[gameState.currentQuestion];
+
+            // Update UI
+            questionNumber.textContent = `Question ${gameState.currentQuestion + 1} of ${gameState.totalQuestions}`;
+            questionText.textContent = currentQ.displayQuestion;
+
+            progressBar.style.width = `${((gameState.currentQuestion + 1) / gameState.totalQuestions) * 100}%`;
+
+            // Generate options
+            let options;
+            if (currentQ.options) {
+                options = [...currentQ.options];
+            } else {
+                options = [currentQ.answer, ...generateDistractors(currentQ.answer)];
+            }
+
+            options = shuffle(options);
+
+            // Clear previous options
+            optionsGrid.innerHTML = '';
+
+            // Create option buttons
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.setAttribute('data-answer', option);
+                btn.onclick = () => selectOption(option);
+                optionsGrid.appendChild(btn);
+            });
+
+            // Reset buttons
+            nextBtn.style.display = 'none';
+            pauseBtn.disabled = false;
+        }
+
+        function selectOption(selectedAnswer) {
+            if (gameState.answered) return;
+
+            gameState.answered = true;
+            stopTimer();
+
+            const currentQ = gameState.questions[gameState.currentQuestion];
+            const isCorrect = selectedAnswer == currentQ.answer;
+
+            // Update score
+            if (isCorrect) {
+                gameState.score++;
+                scoreDisplay.textContent = `${gameState.score} / ${gameState.totalQuestions}`;
+            }
+
+            // Visual feedback
+            const buttons = optionsGrid.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.classList.add('disabled');
+                const btnAnswer = btn.getAttribute('data-answer');
+
+                if (btnAnswer == currentQ.answer) {
+                    btn.classList.add('correct');
+                } else if (btnAnswer == selectedAnswer && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            // Show next button
+            nextBtn.style.display = 'inline-block';
+            pauseBtn.disabled = true;
+        }
+
+        function nextQuestion() {
+            gameState.currentQuestion++;
+
+            if (gameState.currentQuestion >= gameState.totalQuestions) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            stopTimer();
+
+            quizHeader.style.display = 'none';
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+
+            const percentage = Math.round((gameState.score / gameState.totalQuestions) * 100);
+            const totalTime = Math.round((Date.now() - gameState.startTime) / 1000);
+
+            finalScoreDisplay.textContent = `${gameState.score} / ${gameState.totalQuestions}`;
+            percentageDisplay.textContent = `${percentage}%`;
+            timeTaken.textContent = `⏱️ Time Taken: ${totalTime}s`;
+
+            // Performance message
+            let message = '';
+            if (percentage === 100) {
+                message = '🌟 Perfect Score! Outstanding! / परफेक्ट स्कोर! शानदार!';
+                showCelebration();
+            } else if (percentage >= 80) {
+                message = '🎉 Excellent Work! / बेहतरीन काम!';
+            } else if (percentage >= 60) {
+                message = '👍 Good Job! / अच्छा काम!';
+            } else if (percentage >= 40) {
+                message = '📚 Keep Practicing! / अभ्यास जारी रखें!';
+            } else {
+                message = '💪 Try Again! / फिर से कोशिश करें!';
+            }
+
+            performanceMsg.textContent = message;
+        }
+
+        function showCelebration() {
+            celebration.style.display = 'block';
+
+            const colors = ['#f5576c', '#4CAF50', '#FFC107', '#667eea', '#764ba2', '#FF69B4'];
+
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[rand(0, colors.length - 1)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    celebration.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 30);
+            }
+
+            setTimeout(() => {
+                celebration.style.display = 'none';
+            }, 5000);
+        }
+
+        function restartQuiz() {
+            // Reset to welcome screen
+            welcomeScreen.style.display = 'block';
+            quizHeader.style.display = 'none';
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'none';
+
+            // Reset state
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.isPaused = false;
+            stopTimer();
+        }
+
+        // ===== EVENT LISTENERS =====
+
+        startQuizBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        pauseBtn.addEventListener('click', () => {
+            if (gameState.isPaused) {
+                resumeTimer();
+            } else {
+                pauseTimer();
+            }
+        });
+
+        // Enter key support
+        userName.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startQuiz();
+        });
+
+        questionCount.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startQuiz();
+        });
+
+        // Keyboard navigation in quiz
+        document.addEventListener('keydown', (e) => {
+            if (quizScreen.style.display === 'block') {
+                if (e.key === 'Enter' && nextBtn.style.display === 'inline-block') {
+                    nextQuestion();
+                } else if (e.key === ' ' || e.key === 'p' || e.key === 'P') {
+                    e.preventDefault();
+                    pauseBtn.click();
+                } else if (e.key >= '1' && e.key <= '4') {
+                    const buttons = optionsGrid.querySelectorAll('.option-btn');
+                    const index = parseInt(e.key) - 1;
+                    if (buttons[index] && !gameState.answered) {
+                        buttons[index].click();
+                    }
+                }
+            }
+        });
+
+        // Prevent accidental page refresh
+        window.addEventListener('beforeunload', (e) => {
+            if (quizScreen.style.display === 'block') {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // ===== INITIALIZE =====
+        console.log('🎓 Smart Quiz App Loaded Successfully!');
+        console.log('📚 Supports: Math, Science, English, GK, Computer, Social Science');
+        console.log('🌐 Languages: English, Hindi, Hinglish, Mixed');
+    </script>
+</body>
+
+</html>
